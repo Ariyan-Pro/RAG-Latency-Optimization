@@ -43,12 +43,6 @@
 
 ---
 
-## ⭐ Star History
-
-If you find this useful, please star the repository to help others discover it!
-
-[![Star History Chart](https://api.star-history.com/svg?repos=Ariyan-Pro/RAG-Latency-Optimization&type=Date)](https://star-history.com/#Ariyan-Pro/RAG-Latency-Optimization&Date)
-
 ## 🚀 **5-Minute Deployment**
 
 ### **Option 1: One-Command Setup**
