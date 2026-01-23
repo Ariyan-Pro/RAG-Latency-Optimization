@@ -8,6 +8,23 @@
 [![API](https://img.shields.io/badge/API-FastAPI-orange)](https://github.com/Ariyan-Pro/RAG-Latency-Optimization)
 [![License](https://img.shields.io/badge/License-Proprietary-red)](https://github.com/Ariyan-Pro/RAG-Latency-Optimization)
 
+## 🛡️ Quality & Metrics
+
+![Performance](https://img.shields.io/badge/Performance-2.7×_speedup-brightgreen)
+![Architecture](https://img.shields.io/badge/Architecture-CPU_only-blue)
+![Python](https://img.shields.io/badge/Python-3.11+-blue)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-orange)
+![Docker](https://img.shields.io/badge/Container-Docker-blue)
+![License](https://img.shields.io/badge/License-Proprietary-red)
+![Status](https://img.shields.io/badge/Status-Production_Ready-success)
+
+**Repository Stats:**
+- **Version:** v1.0
+- **Files:** 35 source files
+- **Size:** 58.8 KB (code + docs)
+- **Benchmarks:** 5 comprehensive tests
+- **Documentation:** 4 professional guides
+
 ---
 
 ## 📊 **Quantified Performance Results**
@@ -25,6 +42,12 @@
 - **CPU-only = 70%+ cost savings** vs GPU solutions
 
 ---
+
+## ⭐ Star History
+
+If you find this useful, please star the repository to help others discover it!
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Ariyan-Pro/RAG-Latency-Optimization&type=Date)](https://star-history.com/#Ariyan-Pro/RAG-Latency-Optimization&Date)
 
 ## 🚀 **5-Minute Deployment**
 
