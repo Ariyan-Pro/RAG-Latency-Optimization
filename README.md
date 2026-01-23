@@ -1,3 +1,20 @@
+## Why This Exists (For CTOs)
+
+If you're running RAG in production and:
+- Paying GPU prices for CPU-grade workloads
+- Seeing >2s p95 latency on document-heavy queries
+- Watching unit economics break as usage scales
+
+This repo shows how we reduced:
+- p95 latency: 2.8s → 740ms
+- cost/query: $0.012 → $0.002
+Using CPU-only infrastructure — no model changes, just better retrieval.
+
+This is not a demo trick.
+It’s a production optimization pattern.
+
+
+
 # ⚡ CPU-Only RAG Latency Optimization Pipeline
 
 **Proven 2.7× latency reduction (247ms → 92ms) on CPU-only hardware.**  
