@@ -82,6 +82,4 @@ A CPU-optimized RAG system delivering 3-10x improvements:
 ### 🔗 CONTACT
 **Ready to reduce your RAG costs by 60-80% while improving performance?**
 
-[Contact Information]
-[Demo Scheduling]
-[Technical Documentation]
+[[Contact Information](https://www.linkedin.com/in/ariyan-pro-ai-ml-5693aa37a/)]
