@@ -85,11 +85,6 @@ deployment guides, and optimization techniques.
 ## 🎯 **Executive Summary**
 **Proven 2.7× speedup** (247ms → 92ms) on CPU-only hardware. A production-ready RAG optimization system that demonstrates measurable performance improvements with real engineering, not just promises.
 
-[![Performance](https://img.shields.io/badge/Performance-2.7×_speedup-brightgreen)](https://github.com/Ariyan-Pro/RAG-Latency-Optimization)
-[![Architecture](https://img.shields.io/badge/Architecture-CPU_only-blue)](https://github.com/Ariyan-Pro/RAG-Latency-Optimization)
-[![API](https://img.shields.io/badge/API-FastAPI-orange)](https://github.com/Ariyan-Pro/RAG-Latency-Optimization)
-[![License](https://img.shields.io/badge/License-Proprietary-red)](https://github.com/Ariyan-Pro/RAG-Latency-Optimization)
-
 ## 🛡️ Quality & Metrics
 
 ![Performance](https://img.shields.io/badge/Performance-2.7×_speedup-brightgreen)
@@ -99,6 +94,7 @@ deployment guides, and optimization techniques.
 ![Docker](https://img.shields.io/badge/Container-Docker-blue)
 ![License](https://img.shields.io/badge/License-Proprietary-red)
 ![Status](https://img.shields.io/badge/Status-Production_Ready-success)
+[![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Space-yellow)](https://huggingface.co/spaces/Ariyan-Pro/rag-latency-optimization)
 
 **Repository Stats:**
 - **Version:** v1.0
