@@ -195,14 +195,18 @@ Generation: Fast simulation (50ms)
 Improvement: 2.7× faster than baseline
 
 # 🔧 Core Optimization Techniques
-Optimization	Implementation	Impact
+
+**Optimization	Implementation	Impact**
+
 Embedding Caching	SQLite + LRU memory cache	80% reduction in embedding time
 Intelligent Filtering	Keyword-based pre-filtering	60% fewer chunks retrieved
 Dynamic Top-K	Query-length adaptive retrieval	Optimal balance of speed/accuracy
 Prompt Compression	Token limit enforcement	40% reduction in generation time
 Quantized Inference	GGUF model format	4× faster generation
 Warm Model Loading	Pre-initialized on startup	Zero cold-start latency
-📈 Scalability Projections
+
+📈 **Scalability Projections**
+
 Document Count	Naive RAG	Optimized RAG	Projected Speedup
 12 (Current)	247ms	92ms	2.7×
 1,000	~850ms	~280ms	3.0×
@@ -211,17 +215,22 @@ Document Count	Naive RAG	Optimized RAG	Projected Speedup
 Projections based on logarithmic FAISS scaling and caching dominance
 
 ## 🎯 Production Features
-API Endpoints
+
+**API Endpoints**
+
 python
 POST /query
-# Returns: {"answer": "...", "latency_ms": 92.7, "chunks_used": 3, "cache_hit": true}
+**Returns: {"answer": "...", "latency_ms": 92.7, "chunks_used": 3, "cache_hit": true}**
 
-GET /metrics
+**GET /metrics**
+
 # Returns: Comprehensive performance statistics
 
 POST /reset_metrics
+
 # Resets tracking for new benchmarks
-Monitoring & Analytics
+**Monitoring & Analytics**
+
 Real-time latency tracking with time.perf_counter()
 
 Memory monitoring via psutil (RSS, peak usage)
@@ -232,9 +241,9 @@ Cache hit/miss rate statistics
 
 Query response time distribution
 
-Deployment Ready
-yaml
-# Docker deployment
+# **Deployment Ready**
+
+**Docker deployment**
 docker build -t rag-optimization .
 docker run -p 8000:8000 rag-optimization
 
