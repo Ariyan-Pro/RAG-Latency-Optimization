@@ -13,7 +13,9 @@ Using CPU-only infrastructure — no model changes, just better retrieval.
 This is not a demo trick.
 It’s a production optimization pattern.
 
-
+<p align="center">
+  <img src="logo.png" alt="RAG Latency Optimization Logo" width="600">
+</p>
 
 # ⚡ CPU-Only RAG Latency Optimization Pipeline
 
