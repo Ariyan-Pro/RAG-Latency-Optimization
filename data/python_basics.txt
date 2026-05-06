@@ -1,0 +1,17 @@
+Python Programming Basics
+
+Python is an interpreted, high-level programming language known for its readability.
+Key features include dynamic typing, automatic memory management, and support for multiple programming paradigms.
+
+Data Types:
+- Integers, Floats
+- Strings
+- Lists, Tuples
+- Dictionaries
+- Sets
+
+Control Structures:
+- if/else statements
+- for loops
+- while loops
+- try/except blocks

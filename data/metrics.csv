@@ -1,0 +1,5 @@
+timestamp,model,question_length,latency_ms,memory_mb,chunks_used,embedding_time,retrieval_time,generation_time
+2026-05-06T14:07:50.010764,optimized,25,83.52,638.07,2,1.31,1.75,80.13
+2026-05-06T14:07:50.010986,optimized,25,7375.13,12.5,2,0,0,0
+2026-05-06T14:07:58.418165,naive,25,294.71,36.08,5,93.98,0.1,200.18
+2026-05-06T14:07:58.418412,naive,25,4903.49,36.98,5,0,0,0

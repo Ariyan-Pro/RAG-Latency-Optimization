@@ -1,0 +1,38 @@
+{
+  "current": {
+    "documents": 12,
+    "naive_ms": 247.3,
+    "optimized_ms": 179.1,
+    "no_compromise_ms": 91.7
+  },
+  "predictions": [
+    {
+      "documents": 100,
+      "naive_ms": 1442.5833333333333,
+      "optimized_ms": 398.3019549072399,
+      "no_compromise_ms": 169.94365003254188,
+      "speedup_vs_naive": 8.488598032683765
+    },
+    {
+      "documents": 1000,
+      "naive_ms": 14425.833333333332,
+      "optimized_ms": 597.4529323608598,
+      "no_compromise_ms": 254.9154750488128,
+      "speedup_vs_naive": 56.5906535512251
+    },
+    {
+      "documents": 10000,
+      "naive_ms": 144258.33333333334,
+      "optimized_ms": 796.6039098144798,
+      "no_compromise_ms": 339.88730006508376,
+      "speedup_vs_naive": 424.4299016341883
+    },
+    {
+      "documents": 100000,
+      "naive_ms": 1442583.3333333333,
+      "optimized_ms": 995.7548872680995,
+      "no_compromise_ms": 424.85912508135465,
+      "speedup_vs_naive": 3395.4392130735064
+    }
+  ]
+}
