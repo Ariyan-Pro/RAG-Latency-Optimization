@@ -1,0 +1,5 @@
+System,Avg Latency (ms),Avg Chunks,Min (ms),Max (ms)
+Naive RAG,341.7,5.0,277.9,587.9
+Optimized RAG,81.2,2.0,80.9,82.0
+Hyper RAG,82.1,2.4,81.8,83.1
+NO-COMPROMISE RAG,111.5,3.0,84.2,178.4

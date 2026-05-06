@@ -1,0 +1,12 @@
+Web Development Overview
+
+Frontend: HTML, CSS, JavaScript
+Backend: Python, Node.js, Java, Go
+Databases: SQL, NoSQL
+DevOps: Docker, Kubernetes, CI/CD
+
+Frameworks:
+- React, Vue, Angular (Frontend)
+- Django, Flask, FastAPI (Python)
+- Express.js (Node.js)
+- Spring Boot (Java)

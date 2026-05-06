@@ -1,0 +1,34 @@
+# Devops Overview
+
+This document discusses key concepts in devops.
+
+## Key Concepts
+1. Important aspect 1 of devops
+   - Detail 1a about this aspect
+   - Detail 1b about this aspect
+   - Detail 1c about this aspect
+
+2. Important aspect 2 of devops
+   - Detail 2a about this aspect
+   - Detail 2b about this aspect
+   - Detail 2c about this aspect
+
+3. Important aspect 3 of devops
+   - Detail 3a about this aspect
+   - Detail 3b about this aspect
+   - Detail 3c about this aspect
+
+4. Important aspect 4 of devops
+   - Detail 4a about this aspect
+   - Detail 4b about this aspect
+   - Detail 4c about this aspect
+
+5. Important aspect 5 of devops
+   - Detail 5a about this aspect
+   - Detail 5b about this aspect
+   - Detail 5c about this aspect
+
+## Applications
+- Application 1 of devops
+- Application 2 of devops
+- Application 3 of devops
