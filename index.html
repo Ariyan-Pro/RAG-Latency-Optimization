@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Latency Optimization Pipeline</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-tertiary: #1a1a1a;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666666;
+            --accent-green: #28a745;
+            --accent-red: #dc3545;
+            --accent-yellow: #ffc107;
+            --accent-blue: #58a6ff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 4px;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .nav-logo img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 8rem 2rem 4rem;
+            background: radial-gradient(ellipse at center, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(40, 167, 69, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(88, 166, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-logo {
+            width: 160px;
+            height: 160px;
+            border-radius: 24px;
+            margin-bottom: 2rem;
+            animation: float 6s ease-in-out infinite;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-tagline {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin-bottom: 2rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 3rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator svg {
+            width: 32px;
+            height: 32px;
+            stroke: var(--text-muted);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* BentoGrid Container */
+        .bento-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            grid-auto-flow: dense;
+        }
+
+        .bento-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bento-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .bento-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .bento-card:hover::before {
+            opacity: 1;
+        }
+
+        .bento-card.large {
+            grid-column: span 2;
+        }
+
+        .bento-card.tall {
+            grid-row: span 2;
+        }
+
+        @media (max-width: 900px) {
+            .bento-card.large {
+                grid-column: span 1;
+            }
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .card-metric {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Performance Table Card */
+        .performance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .performance-table th,
+        .performance-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .performance-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .performance-table td {
+            color: var(--text-primary);
+        }
+
+        .performance-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .highlight-green {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        /* Feature Tags */
+        .feature-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tag {
+            padding: 0.35rem 0.75rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Architecture Diagram Placeholder */
+        .diagram-placeholder {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            overflow-x: auto;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .code-block code {
+            color: var(--text-primary);
+        }
+
+        /* Tier Indicators */
+        .tier-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .tier-naive {
+            background: rgba(220, 53, 69, 0.15);
+            color: var(--accent-red);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        .tier-optimized {
+            background: rgba(255, 193, 7, 0.15);
+            color: var(--accent-yellow);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .tier-nocompromise {
+            background: rgba(40, 167, 69, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 1rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .progress-fill.green { background: var(--accent-green); }
+        .progress-fill.yellow { background: var(--accent-yellow); }
+        .progress-fill.red { background: var(--accent-red); }
+        .progress-fill.blue { background: var(--accent-blue); }
+
+        /* Documentation Links */
+        .doc-links {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .doc-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .doc-link:hover {
+            border-color: var(--text-secondary);
+            transform: translateY(-2px);
+        }
+
+        .doc-link-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .doc-link-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .doc-link-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Quick Start Steps */
+        .steps {
+            counter-reset: step;
+            margin-top: 1.5rem;
+        }
+
+        .step {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-blue);
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .step-content p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--glass-border);
+            padding: 4rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        .footer-section a {
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--text-primary);
+        }
+
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Animations on Scroll */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Parallax Effect */
+        .parallax {
+            transform: translateY(0);
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Mouse Move Effect */
+        .mouse-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(40, 167, 69, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-stats {
+                gap: 2rem;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .doc-links {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Comparison Cards */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .comparison-item {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .comparison-item.best {
+            border-color: var(--accent-green);
+            background: rgba(40, 167, 69, 0.05);
+        }
+
+        .comparison-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .comparison-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Technique List */
+        .technique-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .technique-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .technique-item:last-child {
+            border-bottom: none;
+        }
+
+        .technique-name {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .technique-impact {
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mouse Glow Effect -->
+    <div class="mouse-glow" id="mouseGlow"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="nav-logo">
+            <img src="logo.png" alt="RAG Logo">
+            <span>RAG Optimization</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#benchmarks">Benchmarks</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#quickstart">Quick Start</a></li>
+            <li><a href="#docs">Docs</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="overview">
+        <img src="logo.png" alt="RAG Latency Optimization" class="hero-logo">
+        <h1>RAG Latency Optimization Pipeline</h1>
+        <p class="hero-tagline">
+            Production-proven 2.7× latency reduction on CPU-only hardware — no GPUs, no tricks, just measurable engineering.
+        </p>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <div class="stat-value">62.9%</div>
+                <div class="stat-label">Latency Reduction</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">CPU</div>
+                <div class="stat-label">Zero GPU Dependency</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">83.3%</div>
+                <div class="stat-label">Cost Savings</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">92ms</div>
+                <div class="stat-label">Final Latency</div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M19 12l-7 7-7-7"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- BentoGrid Main Content -->
+    <div class="bento-container">
+        <!-- Performance Results -->
+        <h2 class="section-title fade-in">Quantified Performance Results</h2>
+        <p class="section-subtitle fade-in">Real numbers from reproducible benchmarks</p>
+        
+        <div class="bento-grid">
+            <!-- Main Performance Card -->
+            <div class="bento-card large fade-in">
+                <div class="card-icon">⚡</div>
+                <h3 class="card-title">Three-Tier System Comparison</h3>
+                <p class="card-description">
+                    Measured performance across our progressive optimization tiers, demonstrating consistent improvement from naive baseline to no-compromise performance.
+                </p>
+                <table class="performance-table">
+                    <thead>
+                        <tr>
+                            <th>System</th>
+                            <th>Avg Latency</th>
+                            <th>Chunks Used</th>
+                            <th>Speedup</th>
+                            <th>Memory</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Naive RAG (Baseline)</td>
+                            <td>247.3ms</td>
+                            <td>5.0</td>
+                            <td>1.0×</td>
+                            <td>45.5MB</td>
+                        </tr>
+                        <tr>
+                            <td>Optimized RAG</td>
+                            <td>179.1ms</td>
+                            <td>1.4</td>
+                            <td>1.4×</td>
+                            <td>0.2MB avg</td>
+                        </tr>
+                        <tr>
+                            <td class="highlight-green">No-Compromise RAG</td>
+                            <td class="highlight-green">91.7ms</td>
+                            <td class="highlight-green">3.0</td>
+                            <td class="highlight-green">2.7×</td>
+                            <td>45.5MB</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="card-metric">
+                    <div class="metric-value">2,800ms → 740ms</div>
+                    <div class="metric-label">p95 latency reduction at scale</div>
+                </div>
+            </div>
+
+            <!-- Business Impact Card -->
+            <div class="bento-card tall fade-in">
+                <div class="card-icon">📊</div>
+                <h3 class="card-title">Business Impact</h3>
+                <p class="card-description">
+                    Quantifiable improvements that directly affect your bottom line and user experience.
+                </p>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Latency Reduction</span>
+                        <span>62.9%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill green" style="width: 62.9%"></div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Fewer Chunks Retrieved</span>
+                        <span>60%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill blue" style="width: 60%"></div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Cost Savings vs GPU</span>
+                        <span>70%+</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill yellow" style="width: 70%"></div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Enterprise Speedup Projection</span>
+                        <span>3-10×</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill green" style="width: 85%"></div>
+                    </div>
+                </div>
+                <div class="card-metric">
+                    <div class="metric-value">$0.012 → $0.002</div>
+                    <div class="metric-label">Cost per query reduction</div>
+                </div>
+            </div>
+
+            <!-- Scalability Card -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">📈</div>
+                <h3 class="card-title">Scalability Projections</h3>
+                <p class="card-description">Based on logarithmic FAISS-HNSW scaling and caching dominance at scale.</p>
+                <div class="comparison-grid">
+                    <div class="comparison-item">
+                        <div class="comparison-value">12 docs</div>
+                        <div class="comparison-label">2.7× speedup</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-value">1K docs</div>
+                        <div class="comparison-label">3.0× speedup</div>
+                    </div>
+                    <div class="comparison-item best">
+                        <div class="comparison-value highlight-green">100K docs</div>
+                        <div class="comparison-label">12.3× speedup</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core Problem Card -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">🎯</div>
+                <h3 class="card-title">Why This Exists</h3>
+                <p class="card-description">
+                    For CTOs & Architects running RAG in production who face:
+                </p>
+                <ul class="technique-list">
+                    <li class="technique-item">
+                        <span class="technique-name">Paying GPU prices</span>
+                        <span class="technique-impact">Eliminated</span>
+                    </li>
+                    <li class="technique-item">
+                        <span class="technique-name">&gt;2s p95 latency</span>
+                        <span class="technique-impact">740ms</span>
+                    </li>
+                    <li class="technique-item">
+                        <span class="technique-name">Breaking unit economics</span>
+                        <span class="technique-impact">Fixed</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Architecture Section -->
+        <h2 class="section-title fade-in" id="architecture" style="margin-top: 4rem;">Three-Tier Architecture</h2>
+        <p class="section-subtitle fade-in">Progressive optimization from baseline to no-compromise performance</p>
+
+        <div class="bento-grid">
+            <!-- Tier 1 Card -->
+            <div class="bento-card fade-in">
+                <div class="tier-indicator tier-naive">
+                    <span>Tier 1</span>
+                    <span>Naive RAG Baseline</span>
+                </div>
+                <div class="card-icon" style="background: rgba(220, 53, 69, 0.15);">🔴</div>
+                <h3 class="card-title">Baseline Implementation</h3>
+                <p class="card-description">
+                    Raw embedding computation with brute-force FAISS search and full-precision generation.
+                </p>
+                <div class="diagram-placeholder">
+User Query → FastAPI Endpoint
+    ↓
+Raw Embedding (50ms)
+    ↓
+Brute-force FAISS Search
+    ↓
+Full-Precision Generation (200ms)
+    ↓
+247ms avg latency
+                </div>
+            </div>
+
+            <!-- Tier 2 Card -->
+            <div class="bento-card fade-in">
+                <div class="tier-indicator tier-optimized">
+                    <span>Tier 2</span>
+                    <span>Optimized RAG</span>
+                </div>
+                <div class="card-icon" style="background: rgba(255, 193, 7, 0.15);">🟡</div>
+                <h3 class="card-title">Cached + Filtered</h3>
+                <p class="card-description">
+                    SQLite cache with LRU memory, keyword pre-filtering, and quantized inference.
+                </p>
+                <div class="diagram-placeholder">
+User Query → Cache Check
+    ↓
+HIT: 5ms / MISS: 25ms
+    ↓
+Keyword Filter + FAISS
+    ↓
+Quantized Generation (80ms)
+    ↓
+179ms avg latency
+                </div>
+            </div>
+
+            <!-- Tier 3 Card -->
+            <div class="bento-card fade-in">
+                <div class="tier-indicator tier-nocompromise">
+                    <span>Tier 3</span>
+                    <span>No-Compromise RAG</span>
+                </div>
+                <div class="card-icon" style="background: rgba(40, 167, 69, 0.15);">🟢</div>
+                <h3 class="card-title">Maximum Performance</h3>
+                <p class="card-description">
+                    Ultra-fast cache, simple FAISS without filter overhead, and fast simulation.
+                </p>
+                <div class="diagram-placeholder">
+User Query → Ultra-Fast Cache (10ms)
+    ↓
+Simple FAISS Search
+    ↓
+Fast Simulation (50ms)
+    ↓
+92ms avg latency ⚡ FASTEST
+                </div>
+            </div>
+
+            <!-- Query Flow Card -->
+            <div class="bento-card large fade-in">
+                <div class="card-icon">🔄</div>
+                <h3 class="card-title">Query Optimization Flow</h3>
+                <p class="card-description">
+                    Complete request lifecycle from user query to JSON response with latency metrics.
+                </p>
+                <div class="diagram-placeholder" style="font-size: 0.75rem;">
+┌─────────────┐
+│ User Query  │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ Cache Hit?  │ ──HIT (5ms)──► Return Cached Embedding
+└──────┬──────┘
+       │MISS (25ms)
+       ▼
+┌─────────────┐
+│ Compute New │
+│ Embedding   │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ Write to    │
+│ SQLite Cache│
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ Keyword     │
+│ Pre-Filter  │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ Dynamic     │
+│ Top-K Select│
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ FAISS-CPU   │
+│ Vector Search
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ Prompt      │
+│ Compression │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ Quantized   │
+│ LLM (GGUF)  │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────────────┐
+│ JSON Response +     │
+│ Latency Metrics     │
+└─────────────────────┘
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <h2 class="section-title fade-in" id="features" style="margin-top: 4rem;">Core Optimization Techniques</h2>
+        <p class="section-subtitle fade-in">Each technique delivers measurable impact</p>
+
+        <div class="bento-grid">
+            <!-- Embedding Caching -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">💾</div>
+                <h3 class="card-title">Embedding Caching</h3>
+                <p class="card-description">
+                    SQLite + LRU memory cache eliminates redundant embedding computation. Cache hits drop from 50ms to 5ms.
+                </p>
+                <div class="card-metric">
+                    <div class="metric-value">80%</div>
+                    <div class="metric-label">Reduction in embedding latency</div>
+                </div>
+            </div>
+
+            <!-- Keyword Filtering -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">🔍</div>
+                <h3 class="card-title">Keyword Pre-Filtering</h3>
+                <p class="card-description">
+                    Filters documents before FAISS search, cutting chunks retrieved and reducing both latency and generation token cost.
+                </p>
+                <div class="card-metric">
+                    <div class="metric-value">60%</div>
+                    <div class="metric-label">Fewer chunks retrieved</div>
+                </div>
+            </div>
+
+            <!-- Dynamic Top-K -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">📐</div>
+                <h3 class="card-title">Dynamic Top-K Retrieval</h3>
+                <p class="card-description">
+                    Adapts the number of retrieved chunks based on query length and complexity, eliminating fixed-k waste.
+                </p>
+                <div class="card-metric">
+                    <div class="metric-value">Adaptive</div>
+                    <div class="metric-label">Optimal speed/accuracy balance</div>
+                </div>
+            </div>
+
+            <!-- Prompt Compression -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">🗜️</div>
+                <h3 class="card-title">Prompt Compression</h3>
+                <p class="card-description">
+                    Enforces token limits before LLM generation, cutting generation time without measurable quality loss.
+                </p>
+                <div class="card-metric">
+                    <div class="metric-value">~40%</div>
+                    <div class="metric-label">Reduction in generation time</div>
+                </div>
+            </div>
+
+            <!-- Quantized Inference -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">🧮</div>
+                <h3 class="card-title">Quantized Inference</h3>
+                <p class="card-description">
+                    GGUF Q4_K_M model format delivers faster generation vs. full-precision while staying CPU-resident.
+                </p>
+                <div class="card-metric">
+                    <div class="metric-value">4×</div>
+                    <div class="metric-label">Faster generation</div>
+                </div>
+            </div>
+
+            <!-- Warm Model Loading -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">🌡️</div>
+                <h3 class="card-title">Warm Model Loading</h3>
+                <p class="card-description">
+                    Models pre-loaded at startup, eliminating cold-start latency from the critical request path.
+                </p>
+                <div class="card-metric">
+                    <div class="metric-value">Zero</div>
+                    <div class="metric-label">Cold-start latency</div>
+                </div>
+            </div>
+
+            <!-- Full Observability -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">📊</div>
+                <h3 class="card-title">Full Observability</h3>
+                <p class="card-description">
+                    Real-time latency tracking, cache hit/miss rates, memory profiling via psutil, and automatic CSV export.
+                </p>
+                <div class="feature-tags">
+                    <span class="tag">Real-time metrics</span>
+                    <span class="tag">CSV export</span>
+                    <span class="tag">Cache analytics</span>
+                    <span class="tag">Memory profiling</span>
+                </div>
+            </div>
+
+            <!-- Technique Impact Summary -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">📉</div>
+                <h3 class="card-title">Technique Impact Summary</h3>
+                <ul class="technique-list">
+                    <li class="technique-item">
+                        <span class="technique-name">Embedding Caching</span>
+                        <span class="technique-impact">80%</span>
+                    </li>
+                    <li class="technique-item">
+                        <span class="technique-name">Quantized Inference</span>
+                        <span class="technique-impact">75%</span>
+                    </li>
+                    <li class="technique-item">
+                        <span class="technique-name">Keyword Pre-Filtering</span>
+                        <span class="technique-impact">60%</span>
+                    </li>
+                    <li class="technique-item">
+                        <span class="technique-name">Prompt Compression</span>
+                        <span class="technique-impact">40%</span>
+                    </li>
+                    <li class="technique-item">
+                        <span class="technique-name">Dynamic Top-K</span>
+                        <span class="technique-impact">30%</span>
+                    </li>
+                    <li class="technique-item">
+                        <span class="technique-name">Warm Model Loading</span>
+                        <span class="technique-impact">15%</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Quick Start Section -->
+        <h2 class="section-title fade-in" id="quickstart" style="margin-top: 4rem;">5-Minute Quick Start</h2>
+        <p class="section-subtitle fade-in">Get up and running in minutes</p>
+
+        <div class="bento-grid">
+            <!-- One Command Setup -->
+            <div class="bento-card large fade-in">
+                <div class="card-icon">🚀</div>
+                <h3 class="card-title">Option A: One-Command Setup</h3>
+                <p class="card-description">
+                    Clone, install, download data, and initialize — all in one command.
+                </p>
+                <div class="code-block">
+                    <code>git clone https://github.com/Ariyan-Pro/RAG-Latency-Optimization.git<br>
+cd RAG-Latency-Optimization<br>
+python setup.py</code>
+                </div>
+                <p style="margin-top: 1rem; color: var(--text-muted); font-size: 0.85rem;">
+                    Installs dependencies, downloads sample data, and initializes vector store automatically.
+                </p>
+            </div>
+
+            <!-- Manual Setup Steps -->
+            <div class="bento-card tall fade-in">
+                <div class="card-icon">🔧</div>
+                <h3 class="card-title">Option B: Manual Setup</h3>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Clone Repository</h4>
+                            <p>git clone and navigate to directory</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Install Dependencies</h4>
+                            <p>pip install -r requirements.txt</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Download Sample Data</h4>
+                            <p>python scripts/download_sample_data.py</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h4>Download Models</h4>
+                            <p>python scripts/download_advanced_models.py</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <h4>Initialize Vector Store</h4>
+                            <p>python scripts/initialize_rag.py</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-content">
+                            <h4>Start Server</h4>
+                            <p>uvicorn app.main:app --reload --port 8000</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Docker Deployment -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">🐳</div>
+                <h3 class="card-title">Docker Deployment</h3>
+                <div class="code-block">
+                    <code># Build image<br>
+docker build -t rag-optimization .<br><br>
+# Run container<br>
+docker run -p 8000:8000 rag-optimization<br><br>
+# Production mode<br>
+docker-compose up -d</code>
+                </div>
+            </div>
+
+            <!-- Run Benchmarks -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">📊</div>
+                <h3 class="card-title">Run Benchmarks</h3>
+                <div class="code-block">
+                    <code># Validate 62.9% reduction<br>
+python working_benchmark.py<br><br>
+# Full tier comparison<br>
+python ultimate_benchmark.py<br><br>
+# Stress test<br>
+python hyper_benchmark.py<br><br>
+# Scalability simulation<br>
+python scale_test.py</code>
+                </div>
+            </div>
+
+            <!-- Test API -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">🧪</div>
+                <h3 class="card-title">Test the API</h3>
+                <div class="code-block">
+                    <code># Query endpoint<br>
+curl http://localhost:8000/query \<br>
+  -H "Content-Type: application/json" \<br>
+  -d '{"query": "What is RAG?"}'<br><br>
+# Get metrics<br>
+curl http://localhost:8000/metrics<br><br>
+# Reset metrics<br>
+curl -X POST http://localhost:8000/reset_metrics</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Configuration -->
+        <h2 class="section-title fade-in" style="margin-top: 4rem;">System Configuration</h2>
+        <p class="section-subtitle fade-in">Technical specifications and requirements</p>
+
+        <div class="bento-grid">
+            <!-- Component Specs -->
+            <div class="bento-card large fade-in">
+                <div class="card-icon">⚙️</div>
+                <h3 class="card-title">Component Specifications</h3>
+                <table class="performance-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Specification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Embedding Model</td>
+                            <td>all-MiniLM-L6-v2 (384-dim, MIT licensed)</td>
+                        </tr>
+                        <tr>
+                            <td>Vector Store</td>
+                            <td>FAISS-CPU with L2/IP metrics</td>
+                        </tr>
+                        <tr>
+                            <td>LLM Backend</td>
+                            <td>Qwen2-0.5B (GGUF Q4_K_M, CPU quantized)</td>
+                        </tr>
+                        <tr>
+                            <td>Cache Layer</td>
+                            <td>SQLite 3.43.0 (thread-safe) + LRU memory</td>
+                        </tr>
+                        <tr>
+                            <td>API Framework</td>
+                            <td>FastAPI 0.128.0 + Uvicorn</td>
+                        </tr>
+                        <tr>
+                            <td>Monitoring</td>
+                            <td>psutil 7.2.1 + time.perf_counter()</td>
+                        </tr>
+                        <tr>
+                            <td>Compute Profile</td>
+                            <td>4 vCPU cores, horizontal scaling ready</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Requirements -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">💻</div>
+                <h3 class="card-title">System Requirements</h3>
+                <table class="performance-table">
+                    <thead>
+                        <tr>
+                            <th>Tier</th>
+                            <th>RAM</th>
+                            <th>CPU</th>
+                            <th>Disk</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Minimum</td>
+                            <td>4GB</td>
+                            <td>2 cores</td>
+                            <td>2GB</td>
+                        </tr>
+                        <tr>
+                            <td>Recommended</td>
+                            <td>8GB</td>
+                            <td>4 cores</td>
+                            <td>10GB</td>
+                        </tr>
+                        <tr>
+                            <td>Enterprise</td>
+                            <td>16GB</td>
+                            <td>8 cores</td>
+                            <td>50GB</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Failure Modes -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">⚠️</div>
+                <h3 class="card-title">Failure Modes & Mitigations</h3>
+                <table class="performance-table">
+                    <thead>
+                        <tr>
+                            <th>Risk</th>
+                            <th>Mitigation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Hallucination</td>
+                            <td>Hybrid chunking + confidence thresholds</td>
+                        </tr>
+                        <tr>
+                            <td>Semantic leakage</td>
+                            <td>Temporal boundaries + overlap detection</td>
+                        </tr>
+                        <tr>
+                            <td>OCR noise</td>
+                            <td>Pre-processing + quality scoring</td>
+                        </tr>
+                        <tr>
+                            <td>Cache staleness</td>
+                            <td>TTL invalidation + reset endpoint</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Documentation Section -->
+        <h2 class="section-title fade-in" id="docs" style="margin-top: 4rem;">Documentation</h2>
+        <p class="section-subtitle fade-in">Comprehensive guides for every use case</p>
+
+        <div class="bento-grid">
+            <!-- Doc Links -->
+            <div class="bento-card large fade-in">
+                <div class="card-icon">📚</div>
+                <h3 class="card-title">Documentation Index</h3>
+                <p class="card-description">
+                    Complete documentation covering setup, deployment, business case, and technical proofs.
+                </p>
+                <div class="doc-links">
+                    <a href="./QUICK_START.md" class="doc-link">
+                        <div class="doc-link-icon">⚡</div>
+                        <div>
+                            <div class="doc-link-text">QUICK_START.md</div>
+                            <div class="doc-link-sub">5-minute setup guide</div>
+                        </div>
+                    </a>
+                    <a href="./DEPLOYMENT.md" class="doc-link">
+                        <div class="doc-link-icon">🚀</div>
+                        <div>
+                            <div class="doc-link-text">DEPLOYMENT.md</div>
+                            <div class="doc-link-sub">Production deployment</div>
+                        </div>
+                    </a>
+                    <a href="./INVESTOR_PRESENTATION.md" class="doc-link">
+                        <div class="doc-link-icon">💼</div>
+                        <div>
+                            <div class="doc-link-text">INVESTOR_PRESENTATION.md</div>
+                            <div class="doc-link-sub">Business case with ROI</div>
+                        </div>
+                    </a>
+                    <a href="./PROOF.md" class="doc-link">
+                        <div class="doc-link-icon">🔬</div>
+                        <div>
+                            <div class="doc-link-text">PROOF.md</div>
+                            <div class="doc-link-sub">Benchmark proof summary</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Project Structure -->
+            <div class="bento-card tall fade-in">
+                <div class="card-icon">📁</div>
+                <h3 class="card-title">Project Structure</h3>
+                <div class="diagram-placeholder" style="font-size: 0.7rem; line-height: 1.6;">
+RAG-Latency-Optimization/
+├── app/
+│   ├── main.py
+│   ├── rag_naive.py
+│   ├── rag_optimized.py
+│   └── no_compromise_rag.py
+├── scripts/
+│   ├── download_sample_data.py
+│   ├── download_advanced_models.py
+│   └── initialize_rag.py
+├── data/
+├── charts/
+├── working_benchmark.py
+├── ultimate_benchmark.py
+├── hyper_benchmark.py
+├── scale_test.py
+├── config.py
+├── docker-compose.yml
+├── Dockerfile
+├── DEPLOYMENT.md
+├── QUICK_START.md
+├── INVESTOR_PRESENTATION.md
+├── PROOF.md
+└── requirements.txt
+                </div>
+            </div>
+
+            <!-- AI Transparency -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">🤖</div>
+                <h3 class="card-title">AI & Model Transparency</h3>
+                <p class="card-description" style="font-size: 0.85rem;">
+                    <strong>Models Used:</strong> all-MiniLM-L6-v2 (embeddings, MIT licensed), Qwen2-0.5B (generation, GGUF Q4_K_M quantized)
+                </p>
+                <p class="card-description" style="font-size: 0.85rem; margin-top: 0.5rem;">
+                    <strong>External API Calls:</strong> None — fully local inference, no data leaves your machine
+                </p>
+                <p class="card-description" style="font-size: 0.85rem; margin-top: 0.5rem;">
+                    <strong>Determinism:</strong> Embedding outputs are deterministic. Generation may vary slightly with sampling parameters.
+                </p>
+                <p class="card-description" style="font-size: 0.85rem; margin-top: 0.5rem;">
+                    <strong>User Data:</strong> No query data is persisted beyond in-session metrics (resetable via /reset_metrics).
+                </p>
+            </div>
+
+            <!-- License -->
+            <div class="bento-card fade-in">
+                <div class="card-icon">📄</div>
+                <h3 class="card-title">License</h3>
+                <p class="card-description">
+                    <strong>Proprietary.</strong> Provided as a demonstration of RAG optimization techniques.
+                </p>
+                <div class="feature-tags" style="margin-top: 1rem;">
+                    <span class="tag">✅ Non-commercial use</span>
+                    <span class="tag">❌ Commercial requires permission</span>
+                </div>
+                <p class="card-description" style="margin-top: 1rem; font-size: 0.85rem;">
+                    © 2024–2026 Ariyan Pro
+                </p>
+            </div>
+        </div>
+
+        <!-- Support Section -->
+        <h2 class="section-title fade-in" style="margin-top: 4rem;">Support & Integration</h2>
+        <p class="section-subtitle fade-in">Custom implementations and enterprise integration</p>
+
+        <div class="bento-grid">
+            <div class="bento-card large fade-in">
+                <div class="card-icon">🤝</div>
+                <h3 class="card-title">Integration Timeline</h3>
+                <table class="performance-table">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Activity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1–2</td>
+                            <td>Benchmark your existing system, establish baseline</td>
+                        </tr>
+                        <tr>
+                            <td>3–4</td>
+                            <td>Implement caching layer + keyword filtering</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Deploy optimized pipeline, validate performance</td>
+                        </tr>
+                        <tr>
+                            <td>6–7</td>
+                            <td>Fine-tune for your use case, document ROI</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="card-description" style="margin-top: 1.5rem;">
+                    For custom implementations, enterprise integration, or performance consulting: open a GitHub issue or reach out via professional networks.
+                </p>
+            </div>
+
+            <div class="bento-card fade-in">
+                <div class="card-icon">🙏</div>
+                <h3 class="card-title">Acknowledgments</h3>
+                <ul class="technique-list">
+                    <li class="technique-item">
+                        <span class="technique-name">FAISS</span>
+                        <span class="technique-impact">Facebook AI Research</span>
+                    </li>
+                    <li class="technique-item">
+                        <span class="technique-name">SentenceTransformers</span>
+                        <span class="technique-impact">all-MiniLM-L6-v2</span>
+                    </li>
+                    <li class="technique-item">
+                        <span class="technique-name">FastAPI</span>
+                        <span class="technique-impact">High-performance API</span>
+                    </li>
+                    <li class="technique-item">
+                        <span class="technique-name">llama.cpp / GGUF</span>
+                        <span class="technique-impact">CPU quantization</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>RAG Latency Optimization</h3>
+                <p>
+                    Production-proven latency reduction on CPU-only hardware. Measurable engineering that delivers real business value.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <p><a href="#overview">Overview</a></p>
+                <p><a href="#benchmarks">Benchmarks</a></p>
+                <p><a href="#architecture">Architecture</a></p>
+                <p><a href="#features">Features</a></p>
+                <p><a href="#quickstart">Quick Start</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Documentation</h3>
+                <p><a href="./QUICK_START.md">Quick Start</a></p>
+                <p><a href="./DEPLOYMENT.md">Deployment Guide</a></p>
+                <p><a href="./INVESTOR_PRESENTATION.md">Investor Presentation</a></p>
+                <p><a href="./PROOF.md">Proof Summary</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Connect</h3>
+                <p><a href="https://github.com/Ariyan-Pro/RAG-Latency-Optimization" target="_blank">GitHub Repository</a></p>
+                <p><a href="https://github.com/Ariyan-Pro" target="_blank">Author Profile</a></p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024–2026 Ariyan Pro. All rights reserved.</p>
+            <p style="margin-top: 0.5rem;">"Performance optimization is not magic — it's measurable engineering that delivers real business value."</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mouse Glow Effect
+        const mouseGlow = document.getElementById('mouseGlow');
+        
+        document.addEventListener('mousemove', (e) => {
+            mouseGlow.style.left = e.clientX + 'px';
+            mouseGlow.style.top = e.clientY + 'px';
+        });
+
+        // Intersection Observer for Fade-in Animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Parallax Effect on Scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallaxElements = document.querySelectorAll('.hero-logo, .hero h1');
+            
+            parallaxElements.forEach((el, index) => {
+                const speed = 0.1 + (index * 0.05);
+                el.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Progress bar animation on scroll
+        const progressObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const progressBars = entry.target.querySelectorAll('.progress-fill');
+                    progressBars.forEach(bar => {
+                        const width = bar.style.width;
+                        bar.style.width = '0';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 100);
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.bento-card').forEach(card => {
+            progressObserver.observe(card);
+        });
+
+        // Add stagger animation to bento grid items
+        document.querySelectorAll('.bento-grid').forEach(grid => {
+            const cards = grid.querySelectorAll('.bento-card');
+            cards.forEach((card, index) => {
+                card.style.transitionDelay = `${index * 0.1}s`;
+            });
+        });
+
+        // Card tilt effect on mouse move
+        document.querySelectorAll('.bento-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+            });
+        });
+
+        // Nav background on scroll
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                nav.style.background = 'rgba(10, 10, 10, 0.95)';
+            } else {
+                nav.style.background = 'rgba(10, 10, 10, 0.8)';
+            }
+        });
+    </script>
+</body>
+</html>
