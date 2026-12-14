@@ -48,7 +48,7 @@ app/rag_naive.py - Baseline implementation
 
 app/rag_optimized.py - Optimized RAG with caching
 
-app/no_compromise_rag.py (experimental tuned pipeline) - Benchmark optimization
+experimental tuned pipeline module - Benchmark optimization
 
 app/main.py - FastAPI server
 
