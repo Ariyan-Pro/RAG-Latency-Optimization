@@ -10,8 +10,8 @@ bash
 # Comprehensive benchmark
 python working_benchmark.py
 
-# Ultimate speed test  
-python ultimate_benchmark.py
+# Benchmark speed test  
+python working_benchmark.py
 3. Start API Server
 bash
 uvicorn app.main:app --reload
@@ -48,7 +48,7 @@ app/rag_naive.py - Baseline implementation
 
 app/rag_optimized.py - Optimized RAG with caching
 
-app/no_compromise_rag.py - Ultimate optimization
+app/no_compromise_rag.py (experimental tuned pipeline) - Benchmark optimization
 
 app/main.py - FastAPI server
 
@@ -59,7 +59,7 @@ Baseline (Naive RAG): 247ms average
 
 Optimized RAG: 179ms average (1.4x faster)
 
-No-Compromise RAG: 92ms average (2.7x faster ⚡)
+Tuned RAG (experimental): 92ms average (2.7x faster ⚡)
 
 Adding Your Own Data
 Place text files (.txt, .md) in data/ directory

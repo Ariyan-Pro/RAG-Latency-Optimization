@@ -43,7 +43,7 @@ This repo proves — with real numbers and reproducible benchmarks — that you 
 
 - ✅ **62.9% latency reduction** — measured, reproducible, not projected
 - ✅ **CPU-only** — runs on 4 vCPU cores, no CUDA, no cloud GPU bills
-- ✅ **Three-tier architecture** — Naive → Optimized → No-Compromise progression
+- ✅ **Three-tier architecture** — Naive → Optimized → Tuned progression
 - ✅ **Full observability** — real-time metrics, CSV export, cache analytics
 - ✅ **Demo in under 5 minutes** — one-command setup
 
@@ -57,7 +57,7 @@ This repo proves — with real numbers and reproducible benchmarks — that you 
 |:-------|:------------|:------------|:--------|:-------------|
 | **Naive RAG** (Baseline) | 247.3ms | 5.0 | 1.0× | 45.5MB |
 | **Optimized RAG** | 179.1ms | 1.4 | 1.4× | 0.2MB avg |
-| **No-Compromise RAG** ⚡ | **91.7ms** | 3.0 | **2.7×** | 45.5MB |
+| **Tuned RAG (experimental)** ⚡ | **91.7ms** | 3.0 | **2.7×** | 45.5MB |
 
 </div>
 
@@ -107,7 +107,7 @@ graph TD
         G --> H[Quantized\nGeneration 80ms]
     end
 
-    subgraph TIER3["🟢 Tier 3 — No-Compromise RAG"]
+    subgraph TIER3["🟢 Tier 3 — Tuned RAG (experimental)"]
         I[Ultra-Fast Cache\n10ms] --> J[Simple FAISS\nNo Filter Overhead]
         J --> K[Fast Simulation\n50ms]
     end
@@ -223,7 +223,7 @@ fig, ax = plt.subplots(figsize=(10, 6))
 fig.patch.set_facecolor('#0d1117')
 ax.set_facecolor('#161b22')
 
-systems = ['Naive RAG\n(Baseline)', 'Optimized RAG\n(Tier 2)', 'No-Compromise\nRAG (Tier 3)']
+systems = ['Naive RAG\n(Baseline)', 'Optimized RAG\n(Tier 2)', 'Tuned\nRAG (Tier 3)']
 latencies = [247.3, 179.1, 91.7]
 colors = ['#dc3545', '#ffc107', '#28a745']
 
@@ -276,7 +276,7 @@ optimized_latency = [92, 110, 280,  400,  650]
 ax.plot(doc_counts, naive_latency, 'o-', color='#dc3545', linewidth=2.5,
         markersize=7, label='Naive RAG (Baseline)', zorder=3)
 ax.plot(doc_counts, optimized_latency, 'o-', color='#28a745', linewidth=2.5,
-        markersize=7, label='No-Compromise RAG (Optimized)', zorder=3)
+        markersize=7, label='Tuned RAG (experimental) (Optimized)', zorder=3)
 ax.fill_between(doc_counts, naive_latency, optimized_latency,
                 alpha=0.12, color='#28a745', label='Savings Region')
 
@@ -461,7 +461,7 @@ uvicorn app.main:app --reload --port 8000
 python working_benchmark.py
 
 # Full three-tier speed comparison
-python ultimate_benchmark.py
+python working_benchmark.py
 
 # Stress / hyper benchmark
 python hyper_benchmark.py
@@ -495,7 +495,7 @@ Invoke-RestMethod -Uri "http://localhost:8000/reset_metrics" -Method Post
   "latency_ms": 92.7,
   "chunks_used": 3,
   "cache_hit": true,
-  "tier": "no_compromise"
+  "tier": "tuned"
 }
 ```
 
@@ -611,7 +611,7 @@ RAG-Latency-Optimization/
 ├── data/                       # Vector store and cache artifacts
 ├── charts/                     # Place Matplotlib scripts here
 ├── working_benchmark.py        # Validated performance benchmark
-├── ultimate_benchmark.py       # Full tier comparison
+├── working_benchmark.py       # Full tier comparison
 ├── hyper_benchmark.py          # Stress test
 ├── scale_test.py               # Scalability simulation
 ├── config.py                   # Centralized configuration
@@ -619,7 +619,7 @@ RAG-Latency-Optimization/
 ├── Dockerfile
 ├── DEPLOYMENT.md               # Production deployment guide
 ├── QUICK_START.md              # 5-minute setup guide
-├── INVESTOR_PRESENTATION.md    # Business case with ROI metrics
+├── INVESTOR_PRESENTATION.md    # Business case with observed tradeoffs metrics
 ├── PROOF.md                    # Benchmark proof summary
 └── requirements.txt
 ```
@@ -632,7 +632,7 @@ RAG-Latency-Optimization/
 |:---------|:--------|:---------|
 | [`QUICK_START.md`](./QUICK_START.md) | 5-minute setup guide | All users |
 | [`DEPLOYMENT.md`](./DEPLOYMENT.md) | Production deployment | DevOps, engineers |
-| [`INVESTOR_PRESENTATION.md`](./INVESTOR_PRESENTATION.md) | Business case with ROI | Investors, executives |
+| [`INVESTOR_PRESENTATION.md`](./INVESTOR_PRESENTATION.md) | Business case with observed tradeoffs | Investors, executives |
 | [`PROOF.md`](./PROOF.md) | Benchmark proof summary | Technical evaluators |
 
 ---
@@ -648,7 +648,7 @@ For custom implementations, enterprise integration, or performance consulting: o
 | 1–2 | Benchmark your existing system, establish baseline |
 | 3–4 | Implement caching layer + keyword filtering |
 | 5 | Deploy optimized pipeline, validate performance |
-| 6–7 | Fine-tune for your use case, document ROI |
+| 6–7 | Fine-tune for your use case, document observed tradeoffs |
 
 ---
 

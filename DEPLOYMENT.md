@@ -3,7 +3,7 @@
 ## 🚀 Quick Deployment
 
 ### Option 1: Docker (Recommended)
-`ash
+`^Hash
 # Build and run with Docker
 docker-compose up --build -d
 

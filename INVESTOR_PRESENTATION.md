@@ -40,12 +40,12 @@ A CPU-optimized RAG system delivering 3-10x improvements:
 - **Cost Reduction:** 60-80% lower cloud costs (CPU vs GPU)
 - **Performance:** Sub-100ms responses at scale
 - **Scalability:** Handles 100K+ documents on single server
-- **ROI:** Months, not years
+- **observed tradeoffs:** Months, not years
 
 **For Developers:**
 - Easy integration (REST API)
 - Open-source foundation
-- Production-ready deployment
+- Prototype deployment
 - Comprehensive monitoring
 
 ### 🎯 TARGET MARKETS
@@ -71,7 +71,7 @@ A CPU-optimized RAG system delivering 3-10x improvements:
 **Seed Round: .5M**
 - Team expansion (5 engineers)
 - Enterprise feature development
-- Go-to-market execution
+- Go-to-project context execution
 - 18-month runway
 
 **Projected Milestones:**

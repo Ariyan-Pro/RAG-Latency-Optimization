@@ -424,7 +424,7 @@
             border: 1px solid rgba(255, 193, 7, 0.3);
         }
 
-        .tier-nocompromise {
+        .tier-tuned {
             background: rgba(40, 167, 69, 0.15);
             color: var(--accent-green);
             border: 1px solid rgba(40, 167, 69, 0.3);
@@ -781,7 +781,7 @@
                 <div class="card-icon">⚡</div>
                 <h3 class="card-title">Three-Tier System Comparison</h3>
                 <p class="card-description">
-                    Measured performance across our progressive optimization tiers, demonstrating consistent improvement from naive baseline to no-compromise performance.
+                    Measured performance across our progressive optimization tiers, demonstrating consistent improvement from naive baseline to tuned performance.
                 </p>
                 <table class="performance-table">
                     <thead>
@@ -809,7 +809,7 @@
                             <td>0.2MB avg</td>
                         </tr>
                         <tr>
-                            <td class="highlight-green">No-Compromise RAG</td>
+                            <td class="highlight-green">Tuned RAG (experimental)</td>
                             <td class="highlight-green">99.7ms</td>
                             <td class="highlight-green">3.0</td>
                             <td class="highlight-green">3.3×</td>
@@ -919,7 +919,7 @@
 
         <!-- Architecture Section -->
         <h2 class="section-title fade-in" id="architecture" style="margin-top: 4rem;">Three-Tier Architecture</h2>
-        <p class="section-subtitle fade-in">Progressive optimization from baseline to no-compromise performance</p>
+        <p class="section-subtitle fade-in">Progressive optimization from baseline to tuned performance</p>
 
         <div class="bento-grid">
             <!-- Tier 1 Card -->
@@ -972,9 +972,9 @@ Quantized Generation (50ms)
 
             <!-- Tier 3 Card -->
             <div class="bento-card fade-in">
-                <div class="tier-indicator tier-nocompromise">
+                <div class="tier-indicator tier-tuned">
                     <span>Tier 3</span>
-                    <span>No-Compromise RAG</span>
+                    <span>Tuned RAG (experimental)</span>
                 </div>
                 <div class="card-icon" style="background: rgba(40, 167, 69, 0.15);">🟢</div>
                 <h3 class="card-title">Maximum Performance</h3>
@@ -1070,14 +1070,14 @@ Fast Simulation (60ms)
                 <div class="card-icon">✅</div>
                 <h3 class="card-title">Latest Benchmark Verification</h3>
                 <p class="card-description">
-                    Actual measured results from ultimate_benchmark.py showing 70.0% latency reduction and 3.3× speedup.
+                    Actual measured results from working_benchmark.py showing 70.0% latency reduction and 3.3× speedup.
                 </p>
                 <table class="performance-table">
                     <thead>
                         <tr>
                             <th>Metric</th>
                             <th>Naive RAG</th>
-                            <th>No-Compromise RAG</th>
+                            <th>Tuned RAG (experimental)</th>
                             <th>Improvement</th>
                         </tr>
                     </thead>
@@ -1140,7 +1140,7 @@ Fast Simulation (60ms)
                             <td>2.4</td>
                         </tr>
                         <tr>
-                            <td>No-Compromise</td>
+                            <td>Tuned</td>
                             <td>111.5ms</td>
                             <td>3.0</td>
                         </tr>
@@ -1417,7 +1417,7 @@ docker-compose up -d</code>
                     <code># Validate 70.0% reduction<br>
 python working_benchmark.py<br><br>
 # Full tier comparison (3.3× speedup)<br>
-python ultimate_benchmark.py<br><br>
+python working_benchmark.py<br><br>
 # Stress test<br>
 python hyper_benchmark.py<br><br>
 # Scalability simulation (up to 3395× at 100K docs)<br>
@@ -1591,7 +1591,7 @@ curl -X POST http://localhost:8000/reset_metrics</code>
                         <div class="doc-link-icon">💼</div>
                         <div>
                             <div class="doc-link-text">INVESTOR_PRESENTATION.md</div>
-                            <div class="doc-link-sub">Business case with ROI</div>
+                            <div class="doc-link-sub">Business case with observed tradeoffs</div>
                         </div>
                     </a>
                     <a href="./PROOF.md" class="doc-link">
@@ -1622,7 +1622,7 @@ RAG-Latency-Optimization/
 ├── data/
 ├── charts/
 ├── working_benchmark.py
-├── ultimate_benchmark.py
+├── working_benchmark.py
 ├── hyper_benchmark.py
 ├── scale_test.py
 ├── config.py
@@ -1701,7 +1701,7 @@ RAG-Latency-Optimization/
                         </tr>
                         <tr>
                             <td>6–7</td>
-                            <td>Fine-tune for your use case, document ROI</td>
+                            <td>Fine-tune for your use case, document observed tradeoffs</td>
                         </tr>
                     </tbody>
                 </table>
@@ -1756,7 +1756,7 @@ RAG-Latency-Optimization/
                 <h3>Documentation</h3>
                 <p><a href="./QUICK_START.md">Quick Start</a></p>
                 <p><a href="./DEPLOYMENT.md">Deployment Guide</a></p>
-                <p><a href="./INVESTOR_PRESENTATION.md">Investor Presentation</a></p>
+                <p><a href="./INVESTOR_PRESENTATION.md">Project Summary</a></p>
                 <p><a href="./PROOF.md">Proof Summary</a></p>
             </div>
             <div class="footer-section">
