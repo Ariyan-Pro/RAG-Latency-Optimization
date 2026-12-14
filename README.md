@@ -659,7 +659,7 @@ For custom implementations, enterprise integration, or performance consulting: o
 - ✅ **Non-commercial use**: Study, learn, benchmark against
 - ❌ **Commercial use**: Requires written permission from the author
 
-© 2024–2026 [Ariyan Pro](https://github.com/Ariyan-Pro)
+© 2024–2026 [Ariyan Nadeem](https://github.com/Ariyan-Pro)
 
 ---
 
